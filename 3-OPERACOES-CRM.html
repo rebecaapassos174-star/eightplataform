@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - EIGHT Platform</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #f5f1e8;
+            color: #2d3622;
+        }
+
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        /* LISTA DE CLIENTES */
+        .clients-sidebar {
+            width: 300px;
+            background: white;
+            border: 2px solid #d4a574;
+            border-radius: 12px;
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 90vh;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .clients-sidebar h2 {
+            font-size: 1.2rem;
+            color: #6b7f5f;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .add-client-btn {
+            width: 100%;
+            padding: 12px;
+            background: #d4a574;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .add-client-btn:hover {
+            background: #c9945a;
+        }
+
+        .client-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f5f1e8;
+            border-left: 4px solid transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .client-item:hover {
+            background: #e4ebe0;
+            border-left-color: #d4a574;
+        }
+
+        .client-item.active {
+            background: #6b7f5f;
+            color: white;
+            border-left-color: #d4a574;
+        }
+
+        .client-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .client-phone {
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        .main-content {
+            flex: 1;
+            background: white;
+            border: 2px solid #d4a574;
+            border-radius: 12px;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 90vh;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e4ebe0;
+            padding-bottom: 15px;
+        }
+
+        .client-header h1 {
+            font-size: 2rem;
+            color: #6b7f5f;
+        }
+
+        .client-phone-header {
+            color: #6b7f5f;
+            font-size: 1rem;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e4ebe0;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7f5f;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .tab-btn:hover {
+            color: #4d5a3f;
+        }
+
+        .tab-btn.active {
+            color: #6b7f5f;
+            border-bottom-color: #d4a574;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* FORMULÁRIO */
+        .form-section {
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #6b7f5f;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #d4a574;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #4d5a3f;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            padding: 12px;
+            border: 2px solid #e4ebe0;
+            border-radius: 6px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.95rem;
+            color: #2d3622;
+            transition: 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #6b7f5f;
+            box-shadow: 0 0 0 3px rgba(107, 127, 95, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .checkbox-group, .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+
+        .checkbox-item, .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-item input, .radio-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-item label, .radio-item label {
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* TABELA */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border: 2px solid #e4ebe0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .data-table thead {
+            background: #6b7f5f;
+            color: white;
+        }
+
+        .data-table th, .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e4ebe0;
+            font-size: 0.9rem;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f5f1e8;
+        }
+
+        .data-table input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #e4ebe0;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: #e4ebe0;
+            color: #6b7f5f;
+        }
+
+        .status-paid {
+            background: #86efac;
+            color: #1b4332;
+        }
+
+        .status-pending {
+            background: #fbbf24;
+            color: #78350f;
+        }
+
+        .status-late {
+            background: #f87171;
+            color: #7f1d1d;
+        }
+
+        /* BOTÕES */
+        .btn-save {
+            background: #6b7f5f;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .btn-save:hover {
+            background: #4d5a3f;
+        }
+
+        .btn-add-row {
+            background: #d4a574;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .btn-add-row:hover {
+            background: #c9945a;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .clients-sidebar {
+                width: 100%;
+                max-height: 300px;
+            }
+
+            .main-content {
+                max-height: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- SIDEBAR: LISTA DE CLIENTES -->
+    <div class="clients-sidebar">
+        <h2>📋 Clientes</h2>
+        <button class="add-client-btn" onclick="adicionarCliente()">+ Novo Cliente</button>
+        <div id="clientsList"></div>
+    </div>
+
+    <!-- MAIN: FICHA DO CLIENTE -->
+    <div class="main-content" id="mainContent">
+        <div class="client-header">
+            <div>
+                <h1 id="clientName">Selecione um cliente</h1>
+                <p class="client-phone-header" id="clientPhone"></p>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="selecionarTab(0, event)">📋 Intake Form</button>
+            <button class="tab-btn" onclick="selecionarTab(1, event)">💰 Pagamentos</button>
+            <button class="tab-btn" onclick="selecionarTab(2, event)">🧹 Limpezas</button>
+            <button class="tab-btn" onclick="selecionarTab(3, event)">📞 Follow-up</button>
+        </div>
+
+        <!-- TAB 1: INTAKE FORM -->
+        <div class="tab-content active" id="tab0">
+            <form id="intakeForm" onsubmit="salvarIntake(event)">
+                <!-- PERSONAL INFORMATION -->
+                <div class="form-section">
+                    <div class="form-section-title">👤 INFORMAÇÕES PESSOAIS</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" class="form-input" name="fullName">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Data de Nascimento</label>
+                            <input type="date" class="form-input" name="dateOfBirth">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Telefone</label>
+                            <input type="tel" class="form-input" name="phone">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" name="email">
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Endereço</label>
+                            <input type="text" class="form-input" name="address">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Método de Contato Preferido</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="preferredContact" value="call"> Call</label>
+                                <label class="radio-item"><input type="radio" name="preferredContact" value="text"> Text</label>
+                                <label class="radio-item"><input type="radio" name="preferredContact" value="email"> Email</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Como soube de nós?</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="referralSource" value="instagram"> Instagram</label>
+                                <label class="radio-item"><input type="radio" name="referralSource" value="google"> Google</label>
+                                <label class="radio-item"><input type="radio" name="referralSource" value="friend"> Friend/Family</label>
+                                <label class="radio-item"><input type="radio" name="referralSource" value="other"> Other</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SERVICE DETAILS -->
+                <div class="form-section">
+                    <div class="form-section-title">🧹 DETALHES DO SERVIÇO</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Serviço</label>
+                            <div class="checkbox-group">
+                                <label class="checkbox-item"><input type="checkbox" name="serviceType" value="cleaning"> Cleaning</label>
+                                <label class="checkbox-item"><input type="checkbox" name="serviceType" value="organizer"> Organizer</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Frequência</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="frequency" value="weekly"> Weekly</label>
+                                <label class="radio-item"><input type="radio" name="frequency" value="biweekly"> Bi-weekly</label>
+                                <label class="radio-item"><input type="radio" name="frequency" value="monthly"> Monthly</label>
+                                <label class="radio-item"><input type="radio" name="frequency" value="onetime"> One-time</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Metragem Quadrada</label>
+                            <input type="number" class="form-input" name="squareFeet" placeholder="Ex: 3500">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quartos</label>
+                            <input type="number" class="form-input" name="bedrooms">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Banheiros</label>
+                            <input type="number" class="form-input" name="bathrooms">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Andares/Níveis</label>
+                            <input type="number" class="form-input" name="floors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADD-ONS & PREFERENCES -->
+                <div class="form-section">
+                    <div class="form-section-title">⭐ ADICIONAIS & PREFERÊNCIAS</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Limpeza Profunda?</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="deepClean" value="yes"> Yes</label>
+                                <label class="radio-item"><input type="radio" name="deepClean" value="no"> No</label>
+                                <label class="radio-item"><input type="radio" name="deepClean" value="first"> First time only</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Organizador Pessoal?</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="organizer" value="yes"> Yes</label>
+                                <label class="radio-item"><input type="radio" name="organizer" value="no"> No</label>
+                                <label class="radio-item"><input type="radio" name="organizer" value="maybe"> Maybe later</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Pets em casa?</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="pets" value="yes"> Yes</label>
+                                <label class="radio-item"><input type="radio" name="pets" value="no"> No</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Se sim, qual tipo?</label>
+                            <input type="text" class="form-input" name="petType">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Dias Preferidos</label>
+                            <input type="text" class="form-input" name="preferredDays">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Horário Preferido</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="preferredTime" value="morning"> Morning</label>
+                                <label class="radio-item"><input type="radio" name="preferredTime" value="afternoon"> Afternoon</label>
+                                <label class="radio-item"><input type="radio" name="preferredTime" value="flexible"> Flexible</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOME ACCESS -->
+                <div class="form-section">
+                    <div class="form-section-title">🔑 ACESSO À CASA</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Método de Entrada</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="entryMethod" value="key"> Key provided</label>
+                                <label class="radio-item"><input type="radio" name="entryMethod" value="lockbox"> Lockbox</label>
+                                <label class="radio-item"><input type="radio" name="entryMethod" value="present"> Client present</label>
+                                <label class="radio-item"><input type="radio" name="entryMethod" value="code"> Code</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Código/Instruções de Acesso</label>
+                            <textarea class="form-textarea" name="accessCode"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Instruções de Estacionamento</label>
+                            <textarea class="form-textarea" name="parkingInstructions"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Contato de Emergência & Telefone</label>
+                            <input type="text" class="form-input" name="emergencyContact">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CLEANING HISTORY -->
+                <div class="form-section">
+                    <div class="form-section-title">📋 HISTÓRICO DE LIMPEZA</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Já usou limpeza antes?</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="hasCleaner" value="yes"> Yes</label>
+                                <label class="radio-item"><input type="radio" name="hasCleaner" value="no"> No, first time</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Se sim, por que parou?</label>
+                            <input type="text" class="form-input" name="whyEnded">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- EXPECTATIONS & GOALS -->
+                <div class="form-section">
+                    <div class="form-section-title">🎯 EXPECTATIVAS & OBJETIVOS</div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Por que deseja um serviço de limpeza?</label>
+                            <textarea class="form-textarea" name="whyService"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">O que faria você encerrar o serviço?</label>
+                            <textarea class="form-textarea" name="whyEnd"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOME PRIORITIES -->
+                <div class="form-section">
+                    <div class="form-section-title">⚡ PRIORIDADES DA CASA</div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">3 áreas para sempre priorizar</label>
+                            <input type="text" class="form-input" name="priority1" placeholder="1.">
+                            <input type="text" class="form-input" name="priority2" placeholder="2." style="margin-top: 8px;">
+                            <input type="text" class="form-input" name="priority3" placeholder="3." style="margin-top: 8px;">
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Áreas que NÃO precisam de serviço</label>
+                            <input type="text" class="form-input" name="noPriority1" placeholder="1.">
+                            <input type="text" class="form-input" name="noPriority2" placeholder="2." style="margin-top: 8px;">
+                            <input type="text" class="form-input" name="noPriority3" placeholder="3." style="margin-top: 8px;">
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">3 coisas que o time sempre deve lembrar</label>
+                            <input type="text" class="form-input" name="remember1" placeholder="1.">
+                            <input type="text" class="form-input" name="remember2" placeholder="2." style="margin-top: 8px;">
+                            <input type="text" class="form-input" name="remember3" placeholder="3." style="margin-top: 8px;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IMPORTANT NOTES -->
+                <div class="form-section">
+                    <div class="form-section-title">⚠️ OBSERVAÇÕES IMPORTANTES</div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Alergias, Sensibilidades ou Restrições de Produtos</label>
+                            <textarea class="form-textarea" name="allergies"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Instruções Especiais ou Preferências</label>
+                            <textarea class="form-textarea" name="specialInstructions"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-row full">
+                        <div class="form-group">
+                            <label class="form-label">Observações Adicionais</label>
+                            <textarea class="form-textarea" name="additionalNotes"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ADMINISTRATIVE -->
+                <div class="form-section">
+                    <div class="form-section-title">📊 ADMINISTRATIVA</div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Método de Pagamento Preferido</label>
+                            <div class="radio-group">
+                                <label class="radio-item"><input type="radio" name="paymentMethod" value="card"> Card</label>
+                                <label class="radio-item"><input type="radio" name="paymentMethod" value="zelle"> Zelle</label>
+                                <label class="radio-item"><input type="radio" name="paymentMethod" value="check"> Check</label>
+                                <label class="radio-item"><input type="radio" name="paymentMethod" value="other"> Other</label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Data do Contato</label>
+                            <input type="date" class="form-input" name="contactDate">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Data de Início Solicitada</label>
+                            <input type="date" class="form-input" name="startDateRequested">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Orçamento Estimado</label>
+                            <input type="text" class="form-input" name="estimatedQuote" placeholder="$">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-save">💾 Salvar Intake</button>
+            </form>
+        </div>
+
+        <!-- TAB 2: PAGAMENTOS -->
+        <div class="tab-content" id="tab1">
+            <div class="form-section">
+                <div class="form-section-title">💰 TABELA DE PAGAMENTOS</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Valor Total do Contrato ($)</label>
+                        <input type="number" class="form-input" id="totalValue" placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valor Recebido até agora ($)</label>
+                        <input type="number" class="form-input" id="valueReceived" placeholder="0.00">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Saldo Devido ($)</label>
+                        <input type="number" class="form-input" id="balanceDue" readonly placeholder="0.00">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Serviço</label>
+                        <input type="text" class="form-input" id="serviceTypePayment" placeholder="Ex: Limpeza Semanal">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Frequência</label>
+                        <select class="form-select" id="frequencyPayment">
+                            <option value="">Selecione...</option>
+                            <option value="weekly">Semanal</option>
+                            <option value="biweekly">Quinzenal</option>
+                            <option value="monthly">Mensal</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Valor Mensal ($)</label>
+                        <input type="number" class="form-input" id="monthlyAmount" placeholder="0.00">
+                    </div>
+                </div>
+
+                <h3 style="color: #6b7f5f; margin-top: 30px; margin-bottom: 15px;">📋 Histórico de Pagamentos</h3>
+                <button class="btn-add-row" onclick="adicionarLinhaPagamento()">+ Adicionar Pagamento</button>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Data Vencimento</th>
+                                <th>Data Pago</th>
+                                <th>Valor</th>
+                                <th>Método</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentTableBody">
+                            <tr>
+                                <td>1</td>
+                                <td><input type="date" class="form-input"></td>
+                                <td><input type="date" class="form-input"></td>
+                                <td><input type="number" placeholder="0.00"></td>
+                                <td><select class="form-select"><option>Cartão</option><option>Zelle</option><option>Cheque</option></select></td>
+                                <td><span class="status-badge status-pending">Pendente</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn-save" onclick="salvarPagamentos()">💾 Salvar Pagamentos</button>
+            </div>
+        </div>
+
+        <!-- TAB 3: LIMPEZAS -->
+        <div class="tab-content" id="tab2">
+            <div class="form-section">
+                <div class="form-section-title">🧹 FOLLOW-UP DE LIMPEZA</div>
+                <button class="btn-add-row" onclick="adicionarLinhaLimpeza()">+ Adicionar Limpeza</button>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Data Limpeza</th>
+                                <th>Status</th>
+                                <th>Satisfação</th>
+                                <th>Feedback Cliente</th>
+                                <th>Notas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cleaningTableBody">
+                            <tr>
+                                <td>1</td>
+                                <td><input type="date" class="form-input"></td>
+                                <td><select class="form-select"><option>Confirmada</option><option>Reagendada</option><option>Cancelada</option></select></td>
+                                <td><select class="form-select"><option>⭐⭐⭐⭐⭐</option><option>⭐⭐⭐⭐</option><option>⭐⭐⭐</option><option>⭐⭐</option><option>⭐</option></select></td>
+                                <td><input type="text" placeholder="Feedback..."></td>
+                                <td><input type="text" placeholder="Notas..."></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn-save" onclick="salvarLimpezas()">💾 Salvar Limpezas</button>
+            </div>
+        </div>
+
+        <!-- TAB 4: FOLLOW-UP -->
+        <div class="tab-content" id="tab3">
+            <div class="form-section">
+                <div class="form-section-title">📞 FOLLOW-UP FINAL</div>
+                <button class="btn-add-row" onclick="adicionarLinhaFollowup()">+ Adicionar Follow-up</button>
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Data</th>
+                                <th>Hora</th>
+                                <th>Canal</th>
+                                <th>Deixou VM</th>
+                                <th>Gravou</th>
+                                <th>Resposta</th>
+                                <th>Notas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="followupTableBody">
+                            <tr>
+                                <td>1</td>
+                                <td><input type="date" class="form-input"></td>
+                                <td><input type="time" class="form-input"></td>
+                                <td><select class="form-select"><option>Call</option><option>SMS</option><option>Email</option><option>WhatsApp</option><option>IG DM</option></select></td>
+                                <td><input type="checkbox"></td>
+                                <td><input type="checkbox"></td>
+                                <td><select class="form-select"><option>Sem Resposta</option><option>Respondeu</option><option>Não Interessado</option><option>Agendou</option></select></td>
+                                <td><input type="text" placeholder="Notas..."></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <button class="btn-save" onclick="salvarFollowup()">💾 Salvar Follow-up</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DADOS DE EXEMPLO
+    let clients = [
+        { id: 1, name: 'João Silva', phone: '(813) 555-0001', email: 'joao@email.com' },
+        { id: 2, name: 'Maria Santos', phone: '(813) 555-0002', email: 'maria@email.com' },
+        { id: 3, name: 'Pedro Costa', phone: '(813) 555-0003', email: 'pedro@email.com' },
+    ];
+
+    let currentClient = null;
+
+    // RENDERIZAR LISTA DE CLIENTES
+    function renderizarClientes() {
+        const html = clients.map(c => `
+            <div class="client-item ${currentClient?.id === c.id ? 'active' : ''}" onclick="selecionarCliente(${c.id})">
+                <div class="client-name">${c.name}</div>
+                <div class="client-phone">${c.phone}</div>
+            </div>
+        `).join('');
+        document.getElementById('clientsList').innerHTML = html;
+    }
+
+    // SELECIONAR CLIENTE
+    function selecionarCliente(clientId) {
+        currentClient = clients.find(c => c.id === clientId);
+        renderizarClientes();
+        document.getElementById('clientName').textContent = currentClient.name;
+        document.getElementById('clientPhone').textContent = currentClient.phone;
+    }
+
+    // SELECIONAR TAB
+    function selecionarTab(tabIndex, event) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab' + tabIndex).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // SALVAR FUNÇÕES
+    function salvarIntake(e) {
+        e.preventDefault();
+        alert('✅ Intake salvo para ' + currentClient.name);
+    }
+
+    function salvarPagamentos() {
+        alert('✅ Pagamentos salvos!');
+    }
+
+    function salvarLimpezas() {
+        alert('✅ Limpezas salvas!');
+    }
+
+    function salvarFollowup() {
+        alert('✅ Follow-up salvo!');
+    }
+
+    // ADICIONAR LINHAS
+    function adicionarLinhaPagamento() {
+        const tbody = document.getElementById('paymentTableBody');
+        const rowCount = tbody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${rowCount}</td>
+            <td><input type="date" class="form-input"></td>
+            <td><input type="date" class="form-input"></td>
+            <td><input type="number" placeholder="0.00"></td>
+            <td><select class="form-select"><option>Cartão</option><option>Zelle</option><option>Cheque</option></select></td>
+            <td><span class="status-badge status-pending">Pendente</span></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function adicionarLinhaLimpeza() {
+        const tbody = document.getElementById('cleaningTableBody');
+        const rowCount = tbody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${rowCount}</td>
+            <td><input type="date" class="form-input"></td>
+            <td><select class="form-select"><option>Confirmada</option><option>Reagendada</option><option>Cancelada</option></select></td>
+            <td><select class="form-select"><option>⭐⭐⭐⭐⭐</option><option>⭐⭐⭐⭐</option><option>⭐⭐⭐</option><option>⭐⭐</option><option>⭐</option></select></td>
+            <td><input type="text" placeholder="Feedback..."></td>
+            <td><input type="text" placeholder="Notas..."></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function adicionarLinhaFollowup() {
+        const tbody = document.getElementById('followupTableBody');
+        const rowCount = tbody.children.length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${rowCount}</td>
+            <td><input type="date" class="form-input"></td>
+            <td><input type="time" class="form-input"></td>
+            <td><select class="form-select"><option>Call</option><option>SMS</option><option>Email</option><option>WhatsApp</option><option>IG DM</option></select></td>
+            <td><input type="checkbox"></td>
+            <td><input type="checkbox"></td>
+            <td><select class="form-select"><option>Sem Resposta</option><option>Respondeu</option><option>Não Interessado</option><option>Agendou</option></select></td>
+            <td><input type="text" placeholder="Notas..."></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function adicionarCliente() {
+        const name = prompt('Nome do novo cliente:');
+        if (name) {
+            clients.push({
+                id: Math.max(...clients.map(c => c.id), 0) + 1,
+                name: name,
+                phone: '',
+                email: ''
+            });
+            renderizarClientes();
+        }
+    }
+
+    // Inicializar
+    renderizarClientes();
+    selecionarCliente(1);
+</script>
+
+</body>
+</html>
